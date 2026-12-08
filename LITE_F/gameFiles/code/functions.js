@@ -7,6 +7,7 @@ function sita_2_cor(r,sita){let x= r*Math.cos(sita);let y= r*Math.sin(sita);retu
 // 1 degree = 0.017453293 radians
 function cor_2_sita(x,y){var r=Math.sqrt(Math.pow((x),2)+Math.pow((y),2));var cosinSita=x/r;var sinSita=y/r;var sita=Math.acos(cosinSita);if(sinSita<0){sita=(2*Math.PI)-sita;}if(r!=0){ return [r,sita]}else{return [0,0]}}
 function calkdistans(x1,y1,x2,y2){return(Math.sqrt(Math.pow((x2-x1),2)+Math.pow((y2-y1),2)));}
+let dst=(a,b)=>(calkdistans(a.x,a.y,b.x,b.y))
 function rfa(array,indox){let b=[];for(i=0;i<array.length-1;i++){if(i>=indox){b[i]=array[i+1]}else{b[i]=array[i]}}return b}
 function removFromArray(arr=[],indxs=[])
 {
@@ -80,11 +81,7 @@ t.bonus=function()
   if(this.jumbsleft>0)
  {
   this.dy+=0.05*(148/FPS);
-  if(this.y>y&&this.dy>0){this.dy*=-0.5;this.jumbsleft--;}
-  
-  }
-  else
-  {
+  if(this.y>y&&this.dy>0){this.dy*=-0.5;this.jumbsleft--;} }else{
    this.hfiw=calkdistans(this.x,this.y,-c.offsetLeft,-c.offsetTop);
    this.bonus=function()
    {
@@ -94,8 +91,7 @@ t.bonus=function()
    }
   }
 }
-t.spawn=function()
-{
+t.spawn=function(){
  this.x+=this.dx*(148/FPS);this.y+=this.dy*(148/FPS);
  c2.beginPath();
   c2.fillStyle="#aaaaaa";
@@ -196,7 +192,11 @@ function lazerPulse(ex,way,r,sita,target=null,power=50,dmg=null,color="#ff0700")
   }
  }
 }
-function victory(LVL="",S=1,WAIT=2023)
+function lose(msg="DEAD"){LOSE=1;
+alert(`\n        ` +msg+` \n\nmoney collected : `
++player.mony+"\nzombies killed     : "+zombykilled);
+}
+function victory(LVL="",S=1/*stars*/,WAIT=2023)
 {
  storeClearedLevel(LVL,S);
  setTimeout(()=>{
@@ -245,9 +245,13 @@ function storeClearedLevel(name="",stars=1,arrayName="clearedLevels1")
   if((+parsItm(arr,name))<stars){arr=stItm(arr,[name,stars]);found=true;}
  }
   localStorage.setItem(arrayName,arr);}
-  function closest(obj,arr){
-   if(arr.length==0){return undefined;}
-   let res=arr[0];let d = calkdistans(obj.x,obj.y,res.x,res.y);
-   for(i of arr){let dd=calkdistans(obj.x,obj.y,i.x,i.y);
-  if(dd<d){d=dd;res=i}};return res;
-  }
+
+ function insert(ar=[],e,m=(x)=>(x)){let l=ar.length;let d=m(e);
+  for(let i=0;i<l;i++){if(d<=m(ar[i])){ar.splice(i,0,e);break}}
+  if(!l || d>m(ar[l-1])){ar.push(e)}}
+
+ function closest(obj,a=[],n=1){let l=a.length//return the 'n'th closest point to obj 
+  if(n-l>=1){return undefined;}
+  let list=[];for(let j=0;j<l;j++){insert(list,a[j],(x)=>(dst(x,obj)));
+  if(list.length>n){list.pop()}}
+  return list[n-1]}

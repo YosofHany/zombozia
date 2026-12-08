@@ -6,7 +6,8 @@ class Building
    let t =new (eval("Building."+typ))();
    t.x=ex;t.y=way
    Building.b.push(t);
-   t.photo=eval(t.name);
+   if(globalThis[t.name]){t.photo=eval(t.name);}
+   t.start();
    return t;
  }
  static b = [];
@@ -17,7 +18,7 @@ class Building
    Building.b[i].spawn();
    if(Building.b[i].life<=1)
   {
-   //Building.b[i].distractor();
+   Building.b[i].distractor();
    deadPeople.push(i);
   }
   };Building.b=removFromArray(Building.b,deadPeople);
@@ -32,7 +33,7 @@ class Building
   cost=25;
   timeToBuild=400;
   done=0;
-  Blt=0;//
+  Blt=0;//vertical offset
   target=null;
   targets=[Zomby];
   life=100;
@@ -40,6 +41,8 @@ class Building
   damage=20;
   hasTargetsAround=false;
   width=79;height=128;
+  start(){}/*do something on start*/distractor(){}//do something on distroy
+  static sspawn(){};static b=[]
   _show()
   {
    c2.drawImage(this.photo,
@@ -99,8 +102,31 @@ class Building
  static jackHammer =class extends Building.base{name="jackHammer";}
  static redPlantedGun =class extends Building.base{name="redPlantGun";}
  static goldMine =class extends Building.base{name="goldMine";}
-}
-globalThis.buildingMenu = new Other();buildingMenu.width=428;
+ static wall=class extends Building.base{name="wall";next=[];aroCnt=0;width=34
+ range=200;height=66;makeArroWith(T){this.next.push(T);this.aroCnt++;T.aroCnt++}
+
+ start()
+ {let inRange=[];for(let i of Building.wall.b){if(dst(this,i)<=this.range){
+ insert(inRange,i,(x)=>(dst(x,this)))}}
+ for(let i of inRange){if(i.aroCnt<2){
+ this.makeArroWith(i)};if(this.aroCnt>=2){break}}
+ Building.wall.b.push(this)}
+
+ _show(L){c2.beginPath();
+c2.rect(this.x-this.width/2,this.y-2*this.height/3,this.width,
+this.height);c2.closePath();
+c2.stroke();c2.fill()
+/*c2.strokeStyle=L[0]
+c2.fillStyle=L[1]*/
+c2.lineWidth=L[2]}
+
+ spawn(){let temp=[c2.strokeStyle,c2.fillStyle,c2.lineWidth]
+ c2.strokeStyle="#111199";c2.lineWidth=6;c2.fillStyle="#2355ff";
+  for(let P of this.next){
+   c2.beginPath();c2.lineTo(this.x,this.y);c2.lineTo(P.x,P.y);c2.stroke();
+  
+  };this._show(temp)}}}
+globalThis.buildingMenu=new Other();buildingMenu.width=428;
 buildingMenu.options=[];
 //buildingMenu.optionSelected=null;
 let optionCount=Math.max(Building.pickedBuildings.length,4);

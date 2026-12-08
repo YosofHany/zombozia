@@ -33,13 +33,20 @@
  for(w of Weapon.pickedWepons){side.innerHTML+=weaponFunction(w)}
  Weapon.ownedWepons.push("screwDriver");
  pauseButton(33,30);
+ var LOSE=false;
+ let wallPoss=[[710,-30],[730,100],[700,200],[720,300],[740,400],[700,530]];
+ for(let i of wallPoss){Building.build("wall",i[0],i[1]);}
+ //var HQ=;
+ //Building.b.push(HQ);
+ 
  function time()
  {
-  if(player.life>0)
+  if(!LOSE)
   {
    setTimeout(time,1000/FPS);
+   if(player.life<=0){lose();}
   }
-  else{alert(`\n         DEAD \n\nmoney collected : `+player.mony+"\nzombies killed     : "+zombykilled);return;}
+  //else{alert(`\n         DEAD \n\nmoney collected : `+player.mony+"\nzombies killed     : "+zombykilled);return;}
   c2.fillStyle=groundColor;
   c2.fillRect(0,0,c.width,c.height);
   Mward.sspawn(1100);

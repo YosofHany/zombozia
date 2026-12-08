@@ -77,5 +77,4 @@ document.addEventListener("keyup",event =>
  {
  let N=player.photo.indexOf("_");
  player.photo=player.photo.substring(0,N)+(player.dx>0?"_R":"_L")+player.photo.substring(N+2);
- }
-});
+ }});
