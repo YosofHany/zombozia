@@ -30,15 +30,13 @@ _show(){this.photo="z_"+((this.dx<0)?"L":"R");
   bounus(){}
 spawn(){
  this.bodyx=this.target.x-this.x;this.bodyy=this.target.y-this.y;
- //console.log("spawning a zomby");
+
  this.d=Math.sqrt(Math.pow(this.bodyx,2)+Math.pow(this.bodyy,2));
  this.dx=(this.bodyx/this.d)*this.speed;
- this.dy=(this.bodyy/this.d)*this.speed;
- if(this.d>30){
- this.move();
- }else{this.target.life-=0.09*(148/FPS)}
- this.bounus();
- this._show();}
+ this.dy=(this.bodyy/this.d)*this.speed;if(typeof Building!='undefined'){
+for(let i of Building.wall.b){if(dst(i,this)<=30){i.life-=0.09*(148/FPS);break;}}
+}if(this.d>30){this.move();}else{this.target.life-=0.09*(148/FPS)}
+ this.bounus();this._show();}
 static sspawn(start,oh)
 {
   var Start=start; var Oh=oh; 
@@ -48,7 +46,6 @@ static sspawn(start,oh)
     if(Zomby.timing<Oh){Zomby.timing+=(148/FPS);}
     else{
      Zomby.timing=((Math.random())*(Oh/1.1));
-     
      for(var _=0;_<Math.ceil(0.1+Math.pow((0.14*zombykilled)*1.2,0.5));_++)
      {  
      if(Math.random()>0.5){
@@ -95,8 +92,6 @@ function addInfected()
   this.d=Math.sqrt(Math.pow(bdx,2)+Math.pow(bdy,2));
   this.dx=(bdx/this.d)*this.speed;
   this.dy=(bdy/this.d)*this.speed;
-
-
   if(this.d>30){this.move();}
   if(this.bodyx<this.bodyy){if(this.d>30){this.bodyx+=(148/FPS)*0.4}else{this.bodyx+=(148/FPS)*0.6} }
   else
@@ -104,11 +99,8 @@ function addInfected()
    if(this.d<30){this.attack()}
    this.bodyx=0;
   }
-
-
   this._show()
  }
- 
  t._show=function()
  {
   let ho=0

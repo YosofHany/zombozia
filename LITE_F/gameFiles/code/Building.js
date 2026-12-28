@@ -16,13 +16,13 @@ class Building
   for(let i=0;i<Building.b.length;i++)
   {
    Building.b[i].spawn();
-   if(Building.b[i].life<=1)
+   if(Building.b[i].life<=0)
   {
    Building.b[i].distractor();
    deadPeople.push(i);
   }
   };Building.b=removFromArray(Building.b,deadPeople);
- }
+ Building.wall.sspawn();/* :( */}
  static base=class
  {class="m_building";
   name="tower"
@@ -96,15 +96,14 @@ class Building
    7*((way-this.y)/calkdistans(this.x,this.y,ex,way)),
    this.damage,this);
    this.coolup=0;
-  }
- }
+  }}
  static tower =class extends Building.base{}
  static jackHammer =class extends Building.base{name="jackHammer";}
  static redPlantedGun =class extends Building.base{name="redPlantGun";}
  static goldMine =class extends Building.base{name="goldMine";}
  static wall=class extends Building.base{name="wall";next=[];aroCnt=0;width=34
- range=200;height=66;makeArroWith(T){this.next.push(T);this.aroCnt++;T.aroCnt++}
-
+ range=200;height=66;life=70;
+ makeArroWith(T){this.next.push(T);this.aroCnt++;T.aroCnt++}
  start()
  {let inRange=[];for(let i of Building.wall.b){if(dst(this,i)<=this.range){
  insert(inRange,i,(x)=>(dst(x,this)))}}
@@ -123,9 +122,19 @@ c2.lineWidth=L[2]}
  spawn(){let temp=[c2.strokeStyle,c2.fillStyle,c2.lineWidth]
  c2.strokeStyle="#111199";c2.lineWidth=6;c2.fillStyle="#2355ff";
   for(let P of this.next){
-   c2.beginPath();c2.lineTo(this.x,this.y);c2.lineTo(P.x,P.y);c2.stroke();
-  
-  };this._show(temp)}}}
+ c2.beginPath();c2.lineTo(this.x,this.y);c2.lineTo(P.x,P.y);c2.stroke();
+  };this._show(temp);
+if(this.next.length&&this.next[this.next.length-1].life<=0){this.next.pop()}
+for(let P of this.next){let segmentDst=dst(this,P)
+ for(let z of Zomby.b){
+  let D=pointLineDst(z.x,z.y,this.x,this.y,P.x,P.y,1)
+ if(D[0]<12&&dotPr(D[1]-z.x,D[2]-z.y,z.dx,z.dy)>0&&
+ (dst(z,{x:(this.x+P.x)/2,y:(this.y+P.y)/2})<=(segmentDst+9/2))){
+  let F0=_7ll(this.x,this.y,P.x,P.y,z.dx,z.dy,0)
+  z.x-=F0[0]*6
+  z.y-=F0[1]*6
+ }}}}
+}}
 globalThis.buildingMenu=new Other();buildingMenu.width=428;
 buildingMenu.options=[];
 //buildingMenu.optionSelected=null;
@@ -176,3 +185,7 @@ buildingMenu.spawn=function()
   document.getElementById("style1").innerHTML="canvas{cursor:default;}";
  }
 }
+Building.wall.sspawn=function(){
+let deadPeople=[];for(let i=0;i<Building.wall.b.length;i++)
+{if(Building.wall.b[i].life<=0){deadPeople.push(i);}
+};Building.wall.b=removFromArray(Building.wall.b,deadPeople);}

@@ -1,4 +1,4 @@
-function getSeta(x1,y1,x2,y2){ let r1=Math.sqrt(x1*x1+y1*y1);
+function getSeta(x1,y1,x2,y2){let r1=Math.sqrt(x1*x1+y1*y1);//angle between 2 victors
  let r2=Math.sqrt(x2*x2+y2*y2);let cos1=x1/r1;let cos2=x2/r2;let sin1=y1/r1;
  let sin2=y2/r2;let sita1=Math.acos(cos1);if(sin1<0){sita1=(2*Math.PI)-sita1}
  let sita2=Math.acos(cos2);if(sin2<0){sita2=(2*Math.PI)-sita2} if(r1==0||r2==0){return 0}else{
@@ -8,6 +8,52 @@ function sita_2_cor(r,sita){let x= r*Math.cos(sita);let y= r*Math.sin(sita);retu
 function cor_2_sita(x,y){var r=Math.sqrt(Math.pow((x),2)+Math.pow((y),2));var cosinSita=x/r;var sinSita=y/r;var sita=Math.acos(cosinSita);if(sinSita<0){sita=(2*Math.PI)-sita;}if(r!=0){ return [r,sita]}else{return [0,0]}}
 function calkdistans(x1,y1,x2,y2){return(Math.sqrt(Math.pow((x2-x1),2)+Math.pow((y2-y1),2)));}
 let dst=(a,b)=>(calkdistans(a.x,a.y,b.x,b.y))
+let unitV=(X=0,Y=0)=>{let D=dst({x:X,y:Y},{x:0,y:0});return[X/D,Y/D]}
+/*
+function _7ll(p1x,p1y,p2x,p2y,vx,vy){let _d=dst({x:0,y:0},{x:vx,y:vy})
+let Paralel=unitV({x:p1x,y:p1y},{x:p2x,y:p2y});
+let Orthognal=[Paralel[1],-Paralel[0]]
+let sita=getSeta(vx,vy,p2x-p1x,p2y-p1y)
+let m2=_d*Math.sin(sita);return [m2*Orthognal[0],m2*Orthognal[1]]}
+*/
+
+// getSeta , unitV , dst
+let _7ll=(p1x,p1y,p2x,p2y,vx,vy,p=0)=>{
+//let slope=((p2y-p1y)/(p2x-p1x));
+let sita=getSeta(vx,vy,p2x-p1x,p2y-p1y);
+let paralel=unitV(p2x-p1x,p2y-p1y)
+let orthognal=[-paralel[0],paralel[1]]
+let D=dst({x:0,y:0},{x:vx,y:vy})
+if(!p){
+return [Math.sin(sita)*orthognal[1]*D,
+Math.sin(sita)*orthognal[0]*D]}
+return [Math.cos(sita)*paralel[1]*D,
+Math.cos(sita)*paralel[0]*D]}
+let Q=(x,y)=>(x?x:y)
+let quadSolv=(A=0,B=0,C=0)=>
+([(-B+((B*B-4*A*C)**0.5))/(2*A),(-B-((B*B-4*A*C)**0.5))/(2*A)])
+
+function pointLineDst
+(zx,zy,p1x,p1y,p2x,p2y,param1=0)
+{let slope=(p2y-p1y)/(p2x-p1x)
+ let b=p1y-slope*p1x;let _= -slope/b
+ let d=Math.abs((_)*zx+(1/b)*zy-1)/(_*_+1/b**2)**0.5
+ if(param1==0){return d}
+ else{let slop2=-1/slope;let b2=zy-slop2*zx;let X,Y/*
+  X*slope+b = X*slop2+ b2
+  X*slope+b-b2 = X* slop2
+  X=(X*slope+b-b2)/ slop2
+  1=((X*slope+b-b2)/ slop2)/X
+  1=(X*slope+b-b2)/slop2*X
+  0=((X*slope+b-b2)/slop2*X)-1
+  0=X*slope-slop2*X+b-b2
+  0=(slope-slop2)*X+b-b2
+  b2-b=(slope-slop2)*X       
+*/X=(b2-b)/(slope-slop2)
+  Y=X*slope+b
+return [d,X,Y]}}
+ 
+let dotPr=(x1,y1,x2,y2)=>(x1*x2+y1*y2)
 function rfa(array,indox){let b=[];for(i=0;i<array.length-1;i++){if(i>=indox){b[i]=array[i+1]}else{b[i]=array[i]}}return b}
 function removFromArray(arr=[],indxs=[])
 {
@@ -62,7 +108,7 @@ function smoke(X,Y,DX=0,DY=0){
 
 function weponSelected(){
   for(let i=0;i<Weapon.ownedWepons.length;i++){
-    if(Weapon.ownedWepons[i]!="man"){
+    if(Weapon.ownedWepons[i]!="man"&&Weapon.ownedWepons[i]!='screwDriver'){
     document.getElementById(Weapon.ownedWepons[i]).innerHTML=Weapon.ownedWepons[i]}
   }
 }
